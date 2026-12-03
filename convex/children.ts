@@ -53,7 +53,7 @@ export const deleteChild = mutation({
       .collect();
 
     for (const membership of memberships) {
-      const [gifts, wishes] = await Promise.all([
+      const [gifts, wishes, reimbursements] = await Promise.all([
         ctx.db
           .query('moneyGifts')
           .withIndex('by_event_child', (q) =>
@@ -62,6 +62,12 @@ export const deleteChild = mutation({
           .collect(),
         ctx.db
           .query('wishItems')
+          .withIndex('by_event_child', (q) =>
+            q.eq('eventId', membership.eventId).eq('childId', args.id),
+          )
+          .collect(),
+        ctx.db
+          .query('reimbursements')
           .withIndex('by_event_child', (q) =>
             q.eq('eventId', membership.eventId).eq('childId', args.id),
           )
@@ -76,6 +82,9 @@ export const deleteChild = mutation({
           await ctx.storage.delete(wish.imageStorageId);
         }
         await ctx.db.delete(wish._id);
+      }
+      for (const r of reimbursements) {
+        await ctx.db.delete(r._id);
       }
       await ctx.db.delete(membership._id);
     }

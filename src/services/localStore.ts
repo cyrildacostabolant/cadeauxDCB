@@ -4,6 +4,7 @@ import type {
   EventType,
   EventWorkspaceData,
   MoneyGiftRecord,
+  ReimbursementRecord,
   WishItemRecord,
 } from '../types/gift';
 
@@ -22,6 +23,7 @@ interface LocalDbState {
   eventChildren: LocalEventChild[];
   moneyGifts: MoneyGiftRecord[];
   wishItems: Omit<WishItemRecord, 'imageUrl'>[];
+  reimbursements?: ReimbursementRecord[];
 }
 
 const EMPTY_STATE: LocalDbState = {
@@ -30,6 +32,7 @@ const EMPTY_STATE: LocalDbState = {
   eventChildren: [],
   moneyGifts: [],
   wishItems: [],
+  reimbursements: [],
 };
 
 function openDb(): Promise<IDBDatabase> {
@@ -140,10 +143,15 @@ export async function buildLocalWorkspace(
     })),
   );
 
+  const reimbursements = (state.reimbursements ?? []).filter(
+    (r) => r.eventId === eventId,
+  );
+
   return {
     participantChildIds,
     moneyGifts,
     wishItems,
+    reimbursements,
   };
 }
 
@@ -196,6 +204,9 @@ export const localMutations = {
     state.eventChildren = state.eventChildren.filter((ec) => ec.childId !== id);
     state.moneyGifts = state.moneyGifts.filter((g) => g.childId !== id);
     state.wishItems = state.wishItems.filter((w) => w.childId !== id);
+    state.reimbursements = (state.reimbursements ?? []).filter(
+      (r) => r.childId !== id,
+    );
     await saveLocalState(state);
   },
 
@@ -247,6 +258,9 @@ export const localMutations = {
     state.eventChildren = state.eventChildren.filter((ec) => ec.eventId !== id);
     state.moneyGifts = state.moneyGifts.filter((g) => g.eventId !== id);
     state.wishItems = state.wishItems.filter((w) => w.eventId !== id);
+    state.reimbursements = (state.reimbursements ?? []).filter(
+      (r) => r.eventId !== id,
+    );
     await saveLocalState(state);
   },
 
@@ -282,6 +296,9 @@ export const localMutations = {
     );
     state.wishItems = state.wishItems.filter(
       (w) => !(w.eventId === input.eventId && w.childId === input.childId),
+    );
+    state.reimbursements = (state.reimbursements ?? []).filter(
+      (r) => !(r.eventId === input.eventId && r.childId === input.childId),
     );
     await saveLocalState(state);
   },
@@ -422,6 +439,56 @@ export const localMutations = {
       await deleteLocalBlob(target.imageStorageId);
     }
     state.wishItems = state.wishItems.filter((w) => w._id !== id);
+    await saveLocalState(state);
+  },
+
+  async markReimbursementSettled(input: {
+    eventId: string;
+    childId: string;
+    source: string;
+    settledAmountCents: number;
+    settledAt: string;
+  }) {
+    const state = await loadLocalState();
+    const list = state.reimbursements ?? [];
+    const existing = list.find(
+      (r) =>
+        r.eventId === input.eventId &&
+        r.childId === input.childId &&
+        r.source === input.source,
+    );
+    const cleanAmount = Math.max(0, Math.round(input.settledAmountCents));
+    if (existing) {
+      existing.settledAmountCents = cleanAmount;
+      existing.settledAt = input.settledAt;
+    } else {
+      list.push({
+        _id: genId('reimb'),
+        eventId: input.eventId,
+        childId: input.childId,
+        source: input.source,
+        settledAmountCents: cleanAmount,
+        settledAt: input.settledAt,
+      });
+    }
+    state.reimbursements = list;
+    await saveLocalState(state);
+  },
+
+  async unmarkReimbursementSettled(input: {
+    eventId: string;
+    childId: string;
+    source: string;
+  }) {
+    const state = await loadLocalState();
+    state.reimbursements = (state.reimbursements ?? []).filter(
+      (r) =>
+        !(
+          r.eventId === input.eventId &&
+          r.childId === input.childId &&
+          r.source === input.source
+        ),
+    );
     await saveLocalState(state);
   },
 };

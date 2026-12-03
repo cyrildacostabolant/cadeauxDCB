@@ -128,6 +128,18 @@ interface GiftDataContextValue {
     clearImage?: boolean;
   }) => Promise<void>;
   deleteWishItem: (id: string) => Promise<void>;
+  markReimbursementSettled: (input: {
+    eventId: string;
+    childId: string;
+    source: string;
+    settledAmountCents: number;
+    settledAt: string;
+  }) => Promise<void>;
+  unmarkReimbursementSettled: (input: {
+    eventId: string;
+    childId: string;
+    source: string;
+  }) => Promise<void>;
   uploadWishImage: (file: File) => Promise<string>;
 }
 
@@ -198,6 +210,7 @@ const ConvexDataBridge: React.FC<{
       participantChildIds: rawWorkspace.participantChildIds,
       moneyGifts: rawWorkspace.moneyGifts,
       wishItems: rawWorkspace.wishItems,
+      reimbursements: rawWorkspace.reimbursements ?? [],
     };
   }, [rawWorkspace, selectedEventId]);
 
@@ -218,6 +231,12 @@ const ConvexDataBridge: React.FC<{
   const mAddWishItem = useMutation(api.gifts.addWishItem);
   const mUpdateWishItem = useMutation(api.gifts.updateWishItem);
   const mDeleteWishItem = useMutation(api.gifts.deleteWishItem);
+  const mMarkReimbursementSettled = useMutation(
+    api.gifts.markReimbursementSettled,
+  );
+  const mUnmarkReimbursementSettled = useMutation(
+    api.gifts.unmarkReimbursementSettled,
+  );
 
   const uploadWishImage = useCallback(
     async (file: File): Promise<string> => {
@@ -329,6 +348,22 @@ const ConvexDataBridge: React.FC<{
     },
     deleteWishItem: async (id) => {
       await mDeleteWishItem({id: id as Id<'wishItems'>});
+    },
+    markReimbursementSettled: async (input) => {
+      await mMarkReimbursementSettled({
+        eventId: input.eventId as Id<'events'>,
+        childId: input.childId as Id<'children'>,
+        source: input.source,
+        settledAmountCents: input.settledAmountCents,
+        settledAt: input.settledAt,
+      });
+    },
+    unmarkReimbursementSettled: async (input) => {
+      await mUnmarkReimbursementSettled({
+        eventId: input.eventId as Id<'events'>,
+        childId: input.childId as Id<'children'>,
+        source: input.source,
+      });
     },
     uploadWishImage,
   };
@@ -476,6 +511,14 @@ const LocalFallbackBridge: React.FC<{
     },
     deleteWishItem: async (id) => {
       await localMutations.deleteWishItem(id);
+      refresh();
+    },
+    markReimbursementSettled: async (input) => {
+      await localMutations.markReimbursementSettled(input);
+      refresh();
+    },
+    unmarkReimbursementSettled: async (input) => {
+      await localMutations.unmarkReimbursementSettled(input);
       refresh();
     },
 

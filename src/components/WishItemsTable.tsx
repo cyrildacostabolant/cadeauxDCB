@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   Check,
   Gift,
@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import {useGiftData} from '../context/GiftDataProvider';
-import {GIFT_SOURCES, type WishItemRecord} from '../types/gift';
+import {getSourcesForChild, type WishItemRecord} from '../types/gift';
 import {
   centsToInputString,
   formatDateFR,
@@ -22,6 +22,7 @@ import {
 interface WishItemsTableProps {
   eventId: string;
   childId: string;
+  childName: string;
   wishes: WishItemRecord[];
   totalReceivedCents: number;
   totalWishedCents: number;
@@ -30,12 +31,14 @@ interface WishItemsTableProps {
 export const WishItemsTable: React.FC<WishItemsTableProps> = ({
   eventId,
   childId,
+  childName,
   wishes,
   totalReceivedCents,
   totalWishedCents,
 }) => {
   const {addWishItem, updateWishItem, deleteWishItem, uploadWishImage} =
     useGiftData();
+  const sources = useMemo(() => getSourcesForChild(childName), [childName]);
 
   const [newDate, setNewDate] = useState(todayISO);
   const [newTitle, setNewTitle] = useState('');
@@ -377,7 +380,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
               className="w-full rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
             >
               <option value="">À acheter</option>
-              {GIFT_SOURCES.map((source) => (
+              {sources.map((source) => (
                 <option key={source} value={source}>
                   {source}
                 </option>
@@ -554,7 +557,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                         }`}
                       >
                         <option value="">À acheter</option>
-                        {GIFT_SOURCES.map((source) => (
+                        {sources.map((source) => (
                           <option key={source} value={source}>
                             Avancé : {source}
                           </option>

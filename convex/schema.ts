@@ -47,4 +47,15 @@ export default defineSchema({
   })
     .index('by_event', ['eventId'])
     .index('by_event_child', ['eventId', 'childId']),
+
+  reimbursements: defineTable({
+    eventId: v.id('events'),
+    childId: v.id('children'),
+    source: v.string(),
+    settledAmountCents: v.number(),
+    settledAt: v.string(),
+  })
+    .index('by_event', ['eventId'])
+    .index('by_event_child', ['eventId', 'childId'])
+    .index('by_event_child_source', ['eventId', 'childId', 'source']),
 });

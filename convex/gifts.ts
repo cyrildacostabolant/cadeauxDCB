@@ -8,20 +8,25 @@ import {mutation, query} from './_generated/server';
 export const getEventWorkspace = query({
   args: {eventId: v.id('events')},
   handler: async (ctx, args) => {
-    const [eventChildren, moneyGifts, wishItems] = await Promise.all([
-      ctx.db
-        .query('eventChildren')
-        .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
-        .collect(),
-      ctx.db
-        .query('moneyGifts')
-        .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
-        .collect(),
-      ctx.db
-        .query('wishItems')
-        .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
-        .collect(),
-    ]);
+    const [eventChildren, moneyGifts, wishItems, reimbursements] =
+      await Promise.all([
+        ctx.db
+          .query('eventChildren')
+          .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
+          .collect(),
+        ctx.db
+          .query('moneyGifts')
+          .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
+          .collect(),
+        ctx.db
+          .query('wishItems')
+          .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
+          .collect(),
+        ctx.db
+          .query('reimbursements')
+          .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
+          .collect(),
+      ]);
 
     const wishItemsWithUrls = await Promise.all(
       wishItems.map(async (item) => ({
@@ -39,6 +44,7 @@ export const getEventWorkspace = query({
       participantChildIds: eventChildren.map((ec) => ec.childId),
       moneyGifts,
       wishItems: wishItemsWithUrls,
+      reimbursements,
     };
   },
 });
@@ -217,5 +223,65 @@ export const deleteWishItem = mutation({
       await ctx.storage.delete(existing.imageStorageId);
     }
     await ctx.db.delete(args.id);
+  },
+});
+
+export const markReimbursementSettled = mutation({
+  args: {
+    eventId: v.id('events'),
+    childId: v.id('children'),
+    source: v.string(),
+    settledAmountCents: v.number(),
+    settledAt: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query('reimbursements')
+      .withIndex('by_event_child_source', (q) =>
+        q
+          .eq('eventId', args.eventId)
+          .eq('childId', args.childId)
+          .eq('source', args.source),
+      )
+      .first();
+
+    const cleanAmount = Math.max(0, Math.round(args.settledAmountCents));
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        settledAmountCents: cleanAmount,
+        settledAt: args.settledAt,
+      });
+      return existing._id;
+    }
+
+    return await ctx.db.insert('reimbursements', {
+      eventId: args.eventId,
+      childId: args.childId,
+      source: args.source,
+      settledAmountCents: cleanAmount,
+      settledAt: args.settledAt,
+    });
+  },
+});
+
+export const unmarkReimbursementSettled = mutation({
+  args: {
+    eventId: v.id('events'),
+    childId: v.id('children'),
+    source: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query('reimbursements')
+      .withIndex('by_event_child_source', (q) =>
+        q
+          .eq('eventId', args.eventId)
+          .eq('childId', args.childId)
+          .eq('source', args.source),
+      )
+      .first();
+    if (existing) {
+      await ctx.db.delete(existing._id);
+    }
   },
 });

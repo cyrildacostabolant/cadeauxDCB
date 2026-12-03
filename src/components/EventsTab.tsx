@@ -193,6 +193,13 @@ export const EventsTab: React.FC<EventsTabProps> = ({
     return workspace.wishItems.filter((w) => w.childId === activeChild._id);
   }, [workspace, activeChild]);
 
+  const activeChildReimbursements = useMemo(() => {
+    if (!workspace || !activeChild) return [];
+    return (workspace.reimbursements ?? []).filter(
+      (r) => r.childId === activeChild._id,
+    );
+  }, [workspace, activeChild]);
+
   const activeStats = activeChild
     ? perChildTotals.get(activeChild._id) ?? {
         received: 0,
@@ -941,6 +948,7 @@ export const EventsTab: React.FC<EventsTabProps> = ({
                   <MoneyGiftsTable
                     eventId={activeEvent._id}
                     childId={activeChild._id}
+                    childName={activeChild.name}
                     gifts={activeChildMoneyGifts}
                     totalReceivedCents={activeStats.received}
                   />
@@ -949,6 +957,7 @@ export const EventsTab: React.FC<EventsTabProps> = ({
                   <WishItemsTable
                     eventId={activeEvent._id}
                     childId={activeChild._id}
+                    childName={activeChild.name}
                     wishes={activeChildWishes}
                     totalReceivedCents={activeStats.received}
                     totalWishedCents={activeStats.wished}
@@ -956,9 +965,12 @@ export const EventsTab: React.FC<EventsTabProps> = ({
 
                   {/* Bilan des remboursements par source */}
                   <ReimbursementSummary
+                    eventId={activeEvent._id}
+                    childId={activeChild._id}
                     childName={activeChild.name}
                     gifts={activeChildMoneyGifts}
                     wishes={activeChildWishes}
+                    reimbursements={activeChildReimbursements}
                   />
                 </>
               )}

@@ -47,7 +47,7 @@ export const updateEvent = mutation({
 export const deleteEvent = mutation({
   args: {id: v.id('events')},
   handler: async (ctx, args) => {
-    const [memberships, gifts, wishes] = await Promise.all([
+    const [memberships, gifts, wishes, reimbursements] = await Promise.all([
       ctx.db
         .query('eventChildren')
         .withIndex('by_event', (q) => q.eq('eventId', args.id))
@@ -60,6 +60,10 @@ export const deleteEvent = mutation({
         .query('wishItems')
         .withIndex('by_event', (q) => q.eq('eventId', args.id))
         .collect(),
+      ctx.db
+        .query('reimbursements')
+        .withIndex('by_event', (q) => q.eq('eventId', args.id))
+        .collect(),
     ]);
 
     for (const gift of gifts) {
@@ -70,6 +74,9 @@ export const deleteEvent = mutation({
         await ctx.storage.delete(wish.imageStorageId);
       }
       await ctx.db.delete(wish._id);
+    }
+    for (const r of reimbursements) {
+      await ctx.db.delete(r._id);
     }
     for (const membership of memberships) {
       await ctx.db.delete(membership._id);
@@ -108,7 +115,7 @@ export const removeChildFromEvent = mutation({
     childId: v.id('children'),
   },
   handler: async (ctx, args) => {
-    const [membership, gifts, wishes] = await Promise.all([
+    const [membership, gifts, wishes, reimbursements] = await Promise.all([
       ctx.db
         .query('eventChildren')
         .withIndex('by_event_child', (q) =>
@@ -127,6 +134,12 @@ export const removeChildFromEvent = mutation({
           q.eq('eventId', args.eventId).eq('childId', args.childId),
         )
         .collect(),
+      ctx.db
+        .query('reimbursements')
+        .withIndex('by_event_child', (q) =>
+          q.eq('eventId', args.eventId).eq('childId', args.childId),
+        )
+        .collect(),
     ]);
 
     for (const gift of gifts) {
@@ -137,6 +150,9 @@ export const removeChildFromEvent = mutation({
         await ctx.storage.delete(wish.imageStorageId);
       }
       await ctx.db.delete(wish._id);
+    }
+    for (const r of reimbursements) {
+      await ctx.db.delete(r._id);
     }
     if (membership) {
       await ctx.db.delete(membership._id);

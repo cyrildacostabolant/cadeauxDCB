@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Check, Pencil, Plus, Trash2, Wallet, X} from 'lucide-react';
 import {useGiftData} from '../context/GiftDataProvider';
-import {GIFT_SOURCES, type MoneyGiftRecord} from '../types/gift';
+import {getSourcesForChild, type MoneyGiftRecord} from '../types/gift';
 import {
   centsToInputString,
   formatDateFR,
@@ -13,6 +13,7 @@ import {
 interface MoneyGiftsTableProps {
   eventId: string;
   childId: string;
+  childName: string;
   gifts: MoneyGiftRecord[];
   totalReceivedCents: number;
 }
@@ -20,20 +21,22 @@ interface MoneyGiftsTableProps {
 export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
   eventId,
   childId,
+  childName,
   gifts,
   totalReceivedCents,
 }) => {
   const {addMoneyGift, updateMoneyGift, deleteMoneyGift} = useGiftData();
+  const sources = useMemo(() => getSourcesForChild(childName), [childName]);
 
   const [newDate, setNewDate] = useState(todayISO);
-  const [newPerson, setNewPerson] = useState<string>(GIFT_SOURCES[0]);
+  const [newPerson, setNewPerson] = useState<string>(sources[0]);
   const [newAmount, setNewAmount] = useState('');
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState('');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDate, setEditDate] = useState('');
-  const [editPerson, setEditPerson] = useState<string>(GIFT_SOURCES[0]);
+  const [editPerson, setEditPerson] = useState<string>(sources[0]);
   const [editAmount, setEditAmount] = useState('');
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -138,7 +141,7 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
               }}
               className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
             >
-              {GIFT_SOURCES.map((source) => (
+              {sources.map((source) => (
                 <option key={source} value={source}>
                   {source}
                 </option>
@@ -206,9 +209,7 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
             ) : (
               gifts.map((gift) => {
                 const isEditing = editingId === gift._id;
-                const isKnownSource = (GIFT_SOURCES as readonly string[]).includes(
-                  editPerson,
-                );
+                const isKnownSource = sources.includes(editPerson);
                 return (
                   <tr
                     key={gift._id}
@@ -236,7 +237,7 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
                           {!isKnownSource && (
                             <option value={editPerson}>{editPerson}</option>
                           )}
-                          {GIFT_SOURCES.map((source) => (
+                          {sources.map((source) => (
                             <option key={source} value={source}>
                               {source}
                             </option>

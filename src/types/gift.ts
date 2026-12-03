@@ -34,6 +34,15 @@ export const GIFT_SOURCES = [
 
 export type GiftSource = (typeof GIFT_SOURCES)[number];
 
+export function getSourcesForChild(childName: string): string[] {
+  const trimmed = childName.trim();
+  const base = ['Parents', 'Grands Parents BOLANT', 'Mamie Micheline'];
+  if (trimmed && !base.includes(trimmed) && trimmed !== 'Autre') {
+    return [...base, trimmed, 'Autre'];
+  }
+  return [...base, 'Autre'];
+}
+
 export interface WishItemRecord {
   _id: string;
   eventId: string;
@@ -48,10 +57,20 @@ export interface WishItemRecord {
   imageUrl?: string | null;
 }
 
+export interface ReimbursementRecord {
+  _id: string;
+  eventId: string;
+  childId: string;
+  source: string;
+  settledAmountCents: number;
+  settledAt: string;
+}
+
 export interface EventWorkspaceData {
   participantChildIds: string[];
   moneyGifts: MoneyGiftRecord[];
   wishItems: WishItemRecord[];
+  reimbursements: ReimbursementRecord[];
 }
 
 export const AVATAR_COLORS = [
