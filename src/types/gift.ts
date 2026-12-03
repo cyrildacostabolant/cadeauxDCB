@@ -25,6 +25,15 @@ export interface MoneyGiftRecord {
   amountCents: number;
 }
 
+export const GIFT_SOURCES = [
+  'Parents',
+  'Grands Parents BOLANT',
+  'Mamie Micheline',
+  'Autre',
+] as const;
+
+export type GiftSource = (typeof GIFT_SOURCES)[number];
+
 export interface WishItemRecord {
   _id: string;
   eventId: string;
@@ -33,6 +42,8 @@ export interface WishItemRecord {
   title: string;
   estimatedPriceCents: number;
   purchased: boolean;
+  paidBy?: string;
+  paidPriceCents?: number;
   imageStorageId?: string;
   imageUrl?: string | null;
 }

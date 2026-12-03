@@ -107,6 +107,8 @@ export const addWishItem = mutation({
     date: v.string(),
     title: v.string(),
     estimatedPriceCents: v.number(),
+    paidBy: v.optional(v.string()),
+    paidPriceCents: v.optional(v.number()),
     imageStorageId: v.optional(v.id('_storage')),
   },
   handler: async (ctx, args) => {
@@ -114,13 +116,22 @@ export const addWishItem = mutation({
     if (!title) {
       throw new Error("Le nom du cadeau souhaité est obligatoire.");
     }
+    const cleanPaidBy = args.paidBy?.trim() || undefined;
+    const estCents = Math.max(0, Math.round(args.estimatedPriceCents));
     return await ctx.db.insert('wishItems', {
       eventId: args.eventId,
       childId: args.childId,
       date: args.date,
       title,
-      estimatedPriceCents: Math.max(0, Math.round(args.estimatedPriceCents)),
-      purchased: false,
+      estimatedPriceCents: estCents,
+      purchased: Boolean(cleanPaidBy),
+      paidBy: cleanPaidBy,
+      paidPriceCents:
+        args.paidPriceCents !== undefined
+          ? Math.max(0, Math.round(args.paidPriceCents))
+          : cleanPaidBy
+            ? estCents
+            : undefined,
       imageStorageId: args.imageStorageId,
     });
   },
@@ -133,6 +144,9 @@ export const updateWishItem = mutation({
     title: v.optional(v.string()),
     estimatedPriceCents: v.optional(v.number()),
     purchased: v.optional(v.boolean()),
+    paidBy: v.optional(v.string()),
+    clearPaidBy: v.optional(v.boolean()),
+    paidPriceCents: v.optional(v.number()),
     imageStorageId: v.optional(v.id('_storage')),
     clearImage: v.optional(v.boolean()),
   },
@@ -151,6 +165,8 @@ export const updateWishItem = mutation({
       title?: string;
       estimatedPriceCents?: number;
       purchased?: boolean;
+      paidBy?: string;
+      paidPriceCents?: number;
       imageStorageId?: typeof existing.imageStorageId;
     } = {};
 
@@ -163,7 +179,26 @@ export const updateWishItem = mutation({
     if (args.estimatedPriceCents !== undefined) {
       patch.estimatedPriceCents = Math.max(0, Math.round(args.estimatedPriceCents));
     }
-    if (args.purchased !== undefined) patch.purchased = args.purchased;
+    if (args.clearPaidBy) {
+      patch.paidBy = undefined;
+      patch.paidPriceCents = undefined;
+      patch.purchased = false;
+    } else if (args.paidBy !== undefined) {
+      const cleanPaidBy = args.paidBy.trim() || undefined;
+      patch.paidBy = cleanPaidBy;
+      patch.purchased = Boolean(cleanPaidBy);
+      if (cleanPaidBy && existing.paidPriceCents === undefined && args.paidPriceCents === undefined) {
+        patch.paidPriceCents =
+          patch.estimatedPriceCents ?? existing.estimatedPriceCents;
+      }
+    } else if (args.purchased !== undefined) {
+      patch.purchased = args.purchased;
+    }
+
+    if (args.paidPriceCents !== undefined) {
+      patch.paidPriceCents = Math.max(0, Math.round(args.paidPriceCents));
+    }
+
     if (args.clearImage) {
       patch.imageStorageId = undefined;
     } else if (args.imageStorageId !== undefined) {

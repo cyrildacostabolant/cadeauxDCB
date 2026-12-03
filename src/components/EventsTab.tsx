@@ -25,6 +25,7 @@ import {
   todayISO,
 } from '../utils/format';
 import {MoneyGiftsTable} from './MoneyGiftsTable';
+import {ReimbursementSummary} from './ReimbursementSummary';
 import {WishItemsTable} from './WishItemsTable';
 
 interface EventsTabProps {
@@ -154,9 +155,12 @@ export const EventsTab: React.FC<EventsTabProps> = ({
         if (entry) entry.received += g.amountCents;
       }
       for (const w of workspace.wishItems) {
-        totalWished += w.estimatedPriceCents;
+        const effectiveCost = w.paidBy
+          ? (w.paidPriceCents ?? w.estimatedPriceCents)
+          : w.estimatedPriceCents;
+        totalWished += effectiveCost;
         const entry = childStats.get(w.childId);
-        if (entry) entry.wished += w.estimatedPriceCents;
+        if (entry) entry.wished += effectiveCost;
       }
     }
 
@@ -948,6 +952,13 @@ export const EventsTab: React.FC<EventsTabProps> = ({
                     wishes={activeChildWishes}
                     totalReceivedCents={activeStats.received}
                     totalWishedCents={activeStats.wished}
+                  />
+
+                  {/* Bilan des remboursements par source */}
+                  <ReimbursementSummary
+                    childName={activeChild.name}
+                    gifts={activeChildMoneyGifts}
+                    wishes={activeChildWishes}
                   />
                 </>
               )}

@@ -41,6 +41,8 @@ export default defineSchema({
     title: v.string(),
     estimatedPriceCents: v.number(),
     purchased: v.boolean(),
+    paidBy: v.optional(v.string()),
+    paidPriceCents: v.optional(v.number()),
     imageStorageId: v.optional(v.id('_storage')),
   })
     .index('by_event', ['eventId'])

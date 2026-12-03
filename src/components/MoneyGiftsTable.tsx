@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Check, Pencil, Plus, Trash2, Wallet, X} from 'lucide-react';
 import {useGiftData} from '../context/GiftDataProvider';
-import type {MoneyGiftRecord} from '../types/gift';
+import {GIFT_SOURCES, type MoneyGiftRecord} from '../types/gift';
 import {
   centsToInputString,
   formatDateFR,
@@ -26,20 +26,20 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
   const {addMoneyGift, updateMoneyGift, deleteMoneyGift} = useGiftData();
 
   const [newDate, setNewDate] = useState(todayISO);
-  const [newPerson, setNewPerson] = useState('');
+  const [newPerson, setNewPerson] = useState<string>(GIFT_SOURCES[0]);
   const [newAmount, setNewAmount] = useState('');
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState('');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDate, setEditDate] = useState('');
-  const [editPerson, setEditPerson] = useState('');
+  const [editPerson, setEditPerson] = useState<string>(GIFT_SOURCES[0]);
   const [editAmount, setEditAmount] = useState('');
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPerson.trim()) {
-      setFormError('Indiquez la personne qui a offert ce montant.');
+    if (!newPerson) {
+      setFormError('Sélectionnez la source du don.');
       return;
     }
     const cents = parseEurosToCents(newAmount);
@@ -58,7 +58,6 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
         person: newPerson,
         amountCents: cents,
       });
-      setNewPerson('');
       setNewAmount('');
     } catch (err) {
       setFormError(
@@ -77,7 +76,7 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
   };
 
   const saveEdit = async (id: string) => {
-    if (!editPerson.trim()) return;
+    if (!editPerson) return;
     const cents = parseEurosToCents(editAmount);
     await updateMoneyGift({
       id,
@@ -128,19 +127,23 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
               htmlFor={`gift-person-${childId}`}
               className="block text-xs font-medium text-[#4A554F] mb-1"
             >
-              Personne (ex : Mamie, Parrain...)
+              Source du cadeau
             </label>
-            <input
+            <select
               id={`gift-person-${childId}`}
-              type="text"
               value={newPerson}
               onChange={(e) => {
                 setNewPerson(e.target.value);
                 if (formError) setFormError('');
               }}
-              placeholder="Nom du donateur"
               className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
-            />
+            >
+              {GIFT_SOURCES.map((source) => (
+                <option key={source} value={source}>
+                  {source}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="sm:col-span-2">
             <label
@@ -158,7 +161,7 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
                 setNewAmount(e.target.value);
                 if (formError) setFormError('');
               }}
-              placeholder="50,00"
+              placeholder="60,00"
               className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-right font-mono tabular-nums text-[#18221E] focus:outline-none focus:border-[#14332B]"
             />
           </div>
@@ -184,7 +187,7 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
           <thead>
             <tr className="bg-[#F3EFE7] border-b border-[#E5E0D5] text-xs font-semibold text-[#4A554F]">
               <th className="py-2.5 px-4 sm:px-5 w-32">Date</th>
-              <th className="py-2.5 px-4">Personne</th>
+              <th className="py-2.5 px-4">Source</th>
               <th className="py-2.5 px-4 text-right w-32">Montant</th>
               <th className="py-2.5 px-4 sm:px-5 text-right w-24">Actions</th>
             </tr>
@@ -196,13 +199,16 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
                   colSpan={4}
                   className="py-7 px-5 text-center text-sm text-[#5C6660]"
                 >
-                  Aucune source d’argent enregistrée pour le moment. Utilisez la
-                  barre ci-dessus pour ajouter un don.
+                  Aucune source d’argent enregistrée pour le moment. Sélectionnez
+                  une source ci-dessus pour ajouter un don.
                 </td>
               </tr>
             ) : (
               gifts.map((gift) => {
                 const isEditing = editingId === gift._id;
+                const isKnownSource = (GIFT_SOURCES as readonly string[]).includes(
+                  editPerson,
+                );
                 return (
                   <tr
                     key={gift._id}
@@ -222,12 +228,20 @@ export const MoneyGiftsTable: React.FC<MoneyGiftsTableProps> = ({
                     </td>
                     <td className="py-2.5 px-4 text-[#18221E] font-medium">
                       {isEditing ? (
-                        <input
-                          type="text"
+                        <select
                           value={editPerson}
                           onChange={(e) => setEditPerson(e.target.value)}
-                          className="w-full rounded border border-[#D8D2C5] px-2.5 py-1 text-sm"
-                        />
+                          className="w-full rounded border border-[#D8D2C5] bg-white px-2.5 py-1 text-sm"
+                        >
+                          {!isKnownSource && (
+                            <option value={editPerson}>{editPerson}</option>
+                          )}
+                          {GIFT_SOURCES.map((source) => (
+                            <option key={source} value={source}>
+                              {source}
+                            </option>
+                          ))}
+                        </select>
                       ) : (
                         gift.person
                       )}

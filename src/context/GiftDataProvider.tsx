@@ -111,6 +111,8 @@ interface GiftDataContextValue {
     date: string;
     title: string;
     estimatedPriceCents: number;
+    paidBy?: string;
+    paidPriceCents?: number;
     imageStorageId?: string;
   }) => Promise<void>;
   updateWishItem: (input: {
@@ -119,6 +121,9 @@ interface GiftDataContextValue {
     title?: string;
     estimatedPriceCents?: number;
     purchased?: boolean;
+    paidBy?: string;
+    clearPaidBy?: boolean;
+    paidPriceCents?: number;
     imageStorageId?: string;
     clearImage?: boolean;
   }) => Promise<void>;
@@ -303,6 +308,8 @@ const ConvexDataBridge: React.FC<{
         date: input.date,
         title: input.title,
         estimatedPriceCents: input.estimatedPriceCents,
+        paidBy: input.paidBy,
+        paidPriceCents: input.paidPriceCents,
         imageStorageId: input.imageStorageId as Id<'_storage'> | undefined,
       });
     },
@@ -313,6 +320,9 @@ const ConvexDataBridge: React.FC<{
         title: input.title,
         estimatedPriceCents: input.estimatedPriceCents,
         purchased: input.purchased,
+        paidBy: input.paidBy,
+        clearPaidBy: input.clearPaidBy,
+        paidPriceCents: input.paidPriceCents,
         imageStorageId: input.imageStorageId as Id<'_storage'> | undefined,
         clearImage: input.clearImage,
       });

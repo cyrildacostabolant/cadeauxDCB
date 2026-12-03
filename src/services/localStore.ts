@@ -334,18 +334,29 @@ export const localMutations = {
     date: string;
     title: string;
     estimatedPriceCents: number;
+    paidBy?: string;
+    paidPriceCents?: number;
     imageStorageId?: string;
   }) {
     const state = await loadLocalState();
     const id = genId('wish');
+    const cleanPaidBy = input.paidBy?.trim() || undefined;
+    const estCents = Math.max(0, Math.round(input.estimatedPriceCents));
     state.wishItems.push({
       _id: id,
       eventId: input.eventId,
       childId: input.childId,
       date: input.date,
       title: input.title.trim(),
-      estimatedPriceCents: Math.max(0, Math.round(input.estimatedPriceCents)),
-      purchased: false,
+      estimatedPriceCents: estCents,
+      purchased: Boolean(cleanPaidBy),
+      paidBy: cleanPaidBy,
+      paidPriceCents:
+        input.paidPriceCents !== undefined
+          ? Math.max(0, Math.round(input.paidPriceCents))
+          : cleanPaidBy
+            ? estCents
+            : undefined,
       imageStorageId: input.imageStorageId,
     });
     await saveLocalState(state);
@@ -358,6 +369,9 @@ export const localMutations = {
     title?: string;
     estimatedPriceCents?: number;
     purchased?: boolean;
+    paidBy?: string;
+    clearPaidBy?: boolean;
+    paidPriceCents?: number;
     imageStorageId?: string;
     clearImage?: boolean;
   }) {
@@ -376,7 +390,25 @@ export const localMutations = {
     if (input.estimatedPriceCents !== undefined) {
       target.estimatedPriceCents = Math.max(0, Math.round(input.estimatedPriceCents));
     }
-    if (input.purchased !== undefined) target.purchased = input.purchased;
+    if (input.clearPaidBy) {
+      target.paidBy = undefined;
+      target.paidPriceCents = undefined;
+      target.purchased = false;
+    } else if (input.paidBy !== undefined) {
+      const cleanPaidBy = input.paidBy.trim() || undefined;
+      target.paidBy = cleanPaidBy;
+      target.purchased = Boolean(cleanPaidBy);
+      if (cleanPaidBy && target.paidPriceCents === undefined && input.paidPriceCents === undefined) {
+        target.paidPriceCents = target.estimatedPriceCents;
+      }
+    } else if (input.purchased !== undefined) {
+      target.purchased = input.purchased;
+    }
+
+    if (input.paidPriceCents !== undefined) {
+      target.paidPriceCents = Math.max(0, Math.round(input.paidPriceCents));
+    }
+
     if (input.clearImage) target.imageStorageId = undefined;
     else if (input.imageStorageId !== undefined) target.imageStorageId = input.imageStorageId;
 

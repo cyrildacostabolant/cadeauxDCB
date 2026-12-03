@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import {useGiftData} from '../context/GiftDataProvider';
-import type {WishItemRecord} from '../types/gift';
+import {GIFT_SOURCES, type WishItemRecord} from '../types/gift';
 import {
   centsToInputString,
   formatDateFR,
@@ -40,6 +40,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
   const [newDate, setNewDate] = useState(todayISO);
   const [newTitle, setNewTitle] = useState('');
   const [newPrice, setNewPrice] = useState('');
+  const [newPaidBy, setNewPaidBy] = useState('');
   const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(
     null,
@@ -52,6 +53,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
   const [editDate, setEditDate] = useState('');
   const [editTitle, setEditTitle] = useState('');
   const [editPrice, setEditPrice] = useState('');
+  const [editPaidPrice, setEditPaidPrice] = useState('');
 
   const [dragRowId, setDragRowId] = useState<string | null>(null);
   const [uploadingRowId, setUploadingRowId] = useState<string | null>(null);
@@ -83,7 +85,9 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
   const handleSelectPendingFile = (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setFormError('Veuillez déposer uniquement un fichier image (PNG, JPG, WebP).');
+      setFormError(
+        'Veuillez déposer uniquement un fichier image (PNG, JPG, WebP).',
+      );
       return;
     }
     setFormError('');
@@ -115,10 +119,13 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
         date: newDate || todayISO(),
         title: newTitle,
         estimatedPriceCents: cents,
+        paidBy: newPaidBy || undefined,
+        paidPriceCents: newPaidBy ? cents : undefined,
         imageStorageId,
       });
       setNewTitle('');
       setNewPrice('');
+      setNewPaidBy('');
       setPendingImageFile(null);
     } catch (err) {
       setFormError(
@@ -156,20 +163,42 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
     setEditDate(wish.date);
     setEditTitle(wish.title);
     setEditPrice(centsToInputString(wish.estimatedPriceCents));
+    setEditPaidPrice(
+      centsToInputString(wish.paidPriceCents ?? wish.estimatedPriceCents),
+    );
   };
 
-  const saveEdit = async (id: string) => {
+  const saveEdit = async (wish: WishItemRecord) => {
     if (!editTitle.trim()) return;
-    const cents = parseEurosToCents(editPrice);
+    const estCents = parseEurosToCents(editPrice);
+    const paidCents = parseEurosToCents(editPaidPrice);
     await updateWishItem({
-      id,
+      id: wish._id,
       date: editDate || todayISO(),
       title: editTitle,
-      estimatedPriceCents: cents,
+      estimatedPriceCents: estCents,
+      paidPriceCents: wish.paidBy ? paidCents : undefined,
     });
     setEditingId(null);
   };
 
+  const handlePaidByChange = async (wish: WishItemRecord, value: string) => {
+    if (!value) {
+      await updateWishItem({id: wish._id, clearPaidBy: true});
+      return;
+    }
+    await updateWishItem({
+      id: wish._id,
+      paidBy: value,
+      paidPriceCents: wish.paidPriceCents ?? wish.estimatedPriceCents,
+    });
+  };
+
+  const totalAdvancedCents = wishes.reduce(
+    (sum, w) =>
+      w.paidBy ? sum + (w.paidPriceCents ?? w.estimatedPriceCents) : sum,
+    0,
+  );
   const remainingCents = totalReceivedCents - totalWishedCents;
 
   return (
@@ -178,7 +207,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
         <div className="flex items-center gap-2.5">
           <Gift className="w-4.5 h-4.5 text-[#9F1239] shrink-0" />
           <h3 className="font-display text-base sm:text-lg font-semibold text-[#14332B]">
-            Cadeaux souhaités &amp; Envies d’achat
+            Cadeaux souhaités &amp; Achats avancés
           </h3>
         </div>
         <span className="text-xs text-[#5C6660] tabular-nums">
@@ -202,16 +231,16 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
         }}
       />
 
-      {/* Quick-add form with Drag & Drop / Local image upload */}
+      {/* Quick-add form with Drag & Drop / Local image upload + Avancé par */}
       <form
         onSubmit={handleAdd}
         className="p-4 bg-[#FAF9F6] border-b border-[#E5E0D5] space-y-3"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
           {/* Image dropzone */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <span className="block text-xs font-medium text-[#4A554F] mb-1">
-              Photo du cadeau (optionnel)
+              Photo (optionnel)
             </span>
             <input
               ref={addFileInputRef}
@@ -265,14 +294,14 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                   setIsDraggingAddZone(false);
                   handleSelectPendingFile(e.dataTransfer.files?.[0]);
                 }}
-                className={`h-[38px] rounded-lg border border-dashed px-3 flex items-center justify-center gap-2 text-xs font-medium transition-colors cursor-pointer ${
+                className={`h-[38px] rounded-lg border border-dashed px-2.5 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   isDraggingAddZone
                     ? 'border-[#9F1239] bg-[#9F1239]/5 text-[#9F1239]'
                     : 'border-[#C8C0B0] bg-white text-[#4A554F] hover:border-[#14332B] hover:text-[#14332B]'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Glisser ou importer</span>
+                <span className="truncate">Image</span>
               </div>
             )}
           </div>
@@ -293,7 +322,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
             />
           </div>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <label
               htmlFor={`wish-title-${childId}`}
               className="block text-xs font-medium text-[#4A554F] mb-1"
@@ -308,7 +337,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                 setNewTitle(e.target.value);
                 if (formError) setFormError('');
               }}
-              placeholder="Ex : Lego Technic, Vélo, Console..."
+              placeholder="Ex : Lego Technic, Vélo..."
               className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
             />
           </div>
@@ -318,7 +347,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
               htmlFor={`wish-price-${childId}`}
               className="block text-xs font-medium text-[#4A554F] mb-1"
             >
-              Prix estimé (€)
+              Prix (€)
             </label>
             <input
               id={`wish-price-${childId}`}
@@ -329,9 +358,31 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                 setNewPrice(e.target.value);
                 if (formError) setFormError('');
               }}
-              placeholder="49,90"
+              placeholder="90,00"
               className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-right font-mono tabular-nums text-[#18221E] focus:outline-none focus:border-[#14332B]"
             />
+          </div>
+
+          <div className="lg:col-span-2">
+            <label
+              htmlFor={`wish-paidby-${childId}`}
+              className="block text-xs font-medium text-[#4A554F] mb-1"
+            >
+              Avancé par
+            </label>
+            <select
+              id={`wish-paidby-${childId}`}
+              value={newPaidBy}
+              onChange={(e) => setNewPaidBy(e.target.value)}
+              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
+            >
+              <option value="">À acheter</option>
+              {GIFT_SOURCES.map((source) => (
+                <option key={source} value={source}>
+                  {source}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="lg:col-span-1">
@@ -356,11 +407,12 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-[#F3EFE7] border-b border-[#E5E0D5] text-xs font-semibold text-[#4A554F]">
-              <th className="py-2.5 px-4 sm:px-5 w-24">Image</th>
-              <th className="py-2.5 px-4 w-32">Date</th>
-              <th className="py-2.5 px-4">Objet souhaité</th>
-              <th className="py-2.5 px-4 text-right w-32">Prix estimé</th>
-              <th className="py-2.5 px-4 w-32">Statut</th>
+              <th className="py-2.5 px-4 sm:px-5 w-20">Image</th>
+              <th className="py-2.5 px-3 w-28">Date</th>
+              <th className="py-2.5 px-3">Objet souhaité</th>
+              <th className="py-2.5 px-3 text-right w-28">Prix estimé</th>
+              <th className="py-2.5 px-3 w-48">Avancé par / Statut</th>
+              <th className="py-2.5 px-3 text-right w-28">Montant payé</th>
               <th className="py-2.5 px-4 sm:px-5 text-right w-24">Actions</th>
             </tr>
           </thead>
@@ -368,11 +420,12 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
             {wishes.length === 0 ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="py-7 px-5 text-center text-sm text-[#5C6660]"
                 >
                   Aucun cadeau souhaité pour le moment. Ajoutez une idée avec
-                  son prix estimé et sa photo (glisser-déposer pris en charge).
+                  son prix estimé et indiquez qui avance l’achat une fois
+                  commandé.
                 </td>
               </tr>
             ) : (
@@ -380,12 +433,14 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                 const isEditing = editingId === wish._id;
                 const isDraggingHere = dragRowId === wish._id;
                 const isUploadingHere = uploadingRowId === wish._id;
+                const effectivePaidCents =
+                  wish.paidPriceCents ?? wish.estimatedPriceCents;
 
                 return (
                   <tr
                     key={wish._id}
                     className={`hover:bg-[#FAF9F6] transition-colors ${
-                      wish.purchased ? 'bg-[#FAF9F6]/60' : ''
+                      wish.paidBy ? 'bg-[#FAF9F6]/60' : ''
                     }`}
                   >
                     {/* Image cell with direct drag-and-drop & click upload/lightbox */}
@@ -445,7 +500,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-4 tabular-nums text-[#35403A] whitespace-nowrap">
+                    <td className="py-2.5 px-3 tabular-nums text-[#35403A] whitespace-nowrap">
                       {isEditing ? (
                         <input
                           type="date"
@@ -458,7 +513,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                       )}
                     </td>
 
-                    <td className="py-2.5 px-4 font-medium text-[#18221E]">
+                    <td className="py-2.5 px-3 font-medium text-[#18221E]">
                       {isEditing ? (
                         <input
                           type="text"
@@ -467,19 +522,11 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                           className="w-full rounded border border-[#D8D2C5] px-2.5 py-1 text-sm"
                         />
                       ) : (
-                        <span
-                          className={
-                            wish.purchased
-                              ? 'line-through text-[#747E78]'
-                              : ''
-                          }
-                        >
-                          {wish.title}
-                        </span>
+                        <span>{wish.title}</span>
                       )}
                     </td>
 
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums font-medium text-[#18221E] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#4A554F] whitespace-nowrap">
                       {isEditing ? (
                         <input
                           type="text"
@@ -493,28 +540,44 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                       )}
                     </td>
 
-                    <td className="py-2.5 px-4 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateWishItem({
-                            id: wish._id,
-                            purchased: !wish.purchased,
-                          })
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <select
+                        aria-label={`Avancé par pour ${wish.title}`}
+                        value={wish.paidBy ?? ''}
+                        onChange={(e) =>
+                          void handlePaidByChange(wish, e.target.value)
                         }
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                          wish.purchased
+                        className={`w-full rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus:border-[#14332B] ${
+                          wish.paidBy
                             ? 'bg-[#14532D]/10 border-[#14532D]/25 text-[#14532D]'
-                            : 'bg-white border-[#D8D2C5] text-[#4A554F] hover:border-[#14332B]'
+                            : 'bg-white border-[#D8D2C5] text-[#4A554F]'
                         }`}
                       >
-                        <Check
-                          className={`w-3.5 h-3.5 ${
-                            wish.purchased ? 'opacity-100' : 'opacity-30'
-                          }`}
+                        <option value="">À acheter</option>
+                        {GIFT_SOURCES.map((source) => (
+                          <option key={source} value={source}>
+                            Avancé : {source}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium whitespace-nowrap">
+                      {isEditing && wish.paidBy ? (
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={editPaidPrice}
+                          onChange={(e) => setEditPaidPrice(e.target.value)}
+                          className="w-24 text-right rounded border border-[#D8D2C5] px-2 py-1 text-sm font-mono tabular-nums"
                         />
-                        {wish.purchased ? 'Acheté' : 'À acheter'}
-                      </button>
+                      ) : wish.paidBy ? (
+                        <span className="text-[#14332B]">
+                          {formatEuros(effectivePaidCents)}
+                        </span>
+                      ) : (
+                        <span className="text-[#9CA3AF]">—</span>
+                      )}
                     </td>
 
                     <td className="py-2.5 px-4 sm:px-5 text-right whitespace-nowrap">
@@ -522,7 +585,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() => saveEdit(wish._id)}
+                            onClick={() => saveEdit(wish)}
                             title="Valider"
                             className="p-1.5 rounded text-[#14532D] hover:bg-[#14532D]/10 cursor-pointer"
                           >
@@ -569,14 +632,13 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
             <tfoot>
               <tr className="bg-[#FAF9F6] border-t border-[#E5E0D5] text-sm font-semibold">
                 <td colSpan={3} className="py-3 px-4 sm:px-5 text-[#35403A]">
-                  Total des envies estimées
+                  Totaux
                 </td>
-                <td className="py-3 px-4 text-right font-mono tabular-nums text-[#18221E]">
+                <td className="py-3 px-3 text-right font-mono tabular-nums text-[#18221E]">
                   {formatEuros(totalWishedCents)}
                 </td>
                 <td
-                  colSpan={2}
-                  className={`py-3 px-4 sm:px-5 text-right text-xs font-mono tabular-nums ${
+                  className={`py-3 px-3 text-xs font-mono tabular-nums ${
                     remainingCents >= 0 ? 'text-[#14532D]' : 'text-[#B91C1C]'
                   }`}
                 >
@@ -584,6 +646,10 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                     ? `Reste : ${formatEuros(remainingCents)}`
                     : `Dépassement : ${formatEuros(Math.abs(remainingCents))}`}
                 </td>
+                <td className="py-3 px-3 text-right font-mono tabular-nums text-[#14332B]">
+                  {formatEuros(totalAdvancedCents)}
+                </td>
+                <td />
               </tr>
             </tfoot>
           )}
