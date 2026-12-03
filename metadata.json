@@ -1,0 +1,6 @@
+{
+  "name": "Cadeaux & Vœux",
+  "description": "Gestion des cadeaux, cagnottes et listes d'envies de Noël et d'anniversaire pour vos enfants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

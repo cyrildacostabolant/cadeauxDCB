@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#14332B"/>
+  <!-- Candle & Flame -->
+  <path d="M256 84C256 84 274 108 274 124C274 133.941 265.941 142 256 142C246.059 142 238 133.941 238 124C238 108 256 84 256 84Z" fill="#EAB308"/>
+  <rect x="244" y="150" width="24" height="40" rx="4" fill="#FDE68A"/>
+  <!-- Sparkles -->
+  <circle cx="212" cy="112" r="5" fill="#EAB308"/>
+  <circle cx="300" cy="112" r="5" fill="#EAB308"/>
+  <circle cx="222" cy="144" r="3.5" fill="#FDE68A"/>
+  <circle cx="290" cy="144" r="3.5" fill="#FDE68A"/>
+  <!-- Ribbon Bow -->
+  <path d="M256 216C256 216 210 176 184 192C164 204 176 232 210 232H256V216Z" fill="#B91C1C" stroke="#D97706" stroke-width="5"/>
+  <path d="M256 216C256 216 302 176 328 192C348 204 336 232 302 232H256V216Z" fill="#B91C1C" stroke="#D97706" stroke-width="5"/>
+  <!-- Gift Lid -->
+  <rect x="128" y="232" width="256" height="44" rx="8" fill="#FAF9F6" stroke="#D97706" stroke-width="6"/>
+  <!-- Gift Box Body -->
+  <rect x="144" y="276" width="224" height="148" rx="10" fill="#FAF9F6" stroke="#D97706" stroke-width="6"/>
+  <!-- Vertical Ribbon -->
+  <rect x="234" y="232" width="44" height="192" fill="#B91C1C"/>
+  <!-- Ribbon Tails -->
+  <path d="M234 252L180 306L200 318L244 268Z" fill="#991B1B"/>
+  <path d="M278 252L332 306L312 318L268 268Z" fill="#991B1B"/>
+</svg>
