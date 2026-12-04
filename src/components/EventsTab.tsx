@@ -5,6 +5,7 @@ import {
   Gift,
   Pencil,
   Plus,
+  Printer,
   Trash2,
   TreePine,
   UserMinus,
@@ -25,6 +26,7 @@ import {
   todayISO,
 } from '../utils/format';
 import {MoneyGiftsTable} from './MoneyGiftsTable';
+import {PrintSynthesisModal} from './PrintSynthesisModal';
 import {ReimbursementSummary} from './ReimbursementSummary';
 import {WishItemsTable} from './WishItemsTable';
 
@@ -92,6 +94,7 @@ export const EventsTab: React.FC<EventsTabProps> = ({
   const [confirmRemoveChildId, setConfirmRemoveChildId] = useState<
     string | null
   >(null);
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   const filteredEvents = useMemo(() => {
     if (typeFilter === 'all') return eventsList;
@@ -271,10 +274,84 @@ export const EventsTab: React.FC<EventsTabProps> = ({
   };
 
   return (
-    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Sidebar: Events List */}
-        <aside className="lg:col-span-3 rounded-xl bg-white border border-[#E5E0D5] overflow-hidden">
+    <div className="max-w-[1380px] mx-auto px-3 sm:px-6 py-4 sm:py-8">
+      {/* Smartphone compact event bar */}
+      <div className="lg:hidden mb-4 rounded-xl bg-white border border-[#E5E0D5] p-3 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 bg-[#F3EFE7] p-0.5 rounded-lg">
+            {(
+              [
+                {key: 'all', label: 'Tous'},
+                {key: 'christmas', label: 'Noël'},
+                {key: 'birthday', label: 'Anniv.'},
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setTypeFilter(tab.key)}
+                className={`py-1 px-2.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  typeFilter === tab.key
+                    ? 'bg-white text-[#14332B] font-semibold shadow-xs'
+                    : 'text-[#5C6660]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={openCreateEvent}
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#14332B] text-white text-xs font-medium hover:bg-[#1D473C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Créer
+          </button>
+        </div>
+
+        {isLoadingBootstrap ? (
+          <div className="h-11 rounded-lg bg-[#EFECE4] animate-pulse" />
+        ) : filteredEvents.length === 0 ? (
+          <p className="py-2 text-center text-xs text-[#5C6660]">
+            {eventsList.length === 0
+              ? 'Aucun événement créé.'
+              : 'Aucun événement dans cette catégorie.'}
+          </p>
+        ) : (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {filteredEvents.map((ev) => {
+              const isSelected = ev._id === selectedEventId;
+              return (
+                <button
+                  key={ev._id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedEventId(ev._id);
+                    setConfirmDeleteEventId(null);
+                  }}
+                  className={`min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-left transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#14332B] border-[#14332B] text-white'
+                      : 'bg-[#FAF9F6] border-[#E5E0D5] text-[#18221E]'
+                  }`}
+                >
+                  <EventTypeIcon
+                    type={ev.type}
+                    className={`w-3.5 h-3.5 ${isSelected ? '!text-white' : ''}`}
+                  />
+                  <span className="text-xs font-semibold">{ev.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        {/* Desktop Left Sidebar: Events List */}
+        <aside className="hidden lg:block lg:col-span-3 rounded-xl bg-white border border-[#E5E0D5] overflow-hidden">
           <div className="p-4 border-b border-[#E5E0D5] flex items-center justify-between gap-3">
             <h2 className="font-display text-lg font-semibold text-[#14332B]">
               Événements
@@ -611,69 +688,138 @@ export const EventsTab: React.FC<EventsTabProps> = ({
           ) : (
             <>
               {/* Active Event Header & Global Totals */}
-              <div className="rounded-xl bg-white border border-[#E5E0D5] p-5 sm:p-6">
+              <div className="rounded-xl bg-white border border-[#E5E0D5] p-4 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-[#F3EFE7] flex items-center justify-center shrink-0">
-                      <EventTypeIcon
-                        type={activeEvent.type}
-                        className="w-5.5 h-5.5"
-                      />
-                    </div>
-                    <div>
-                      <h1 className="font-display text-2xl font-semibold text-[#14332B] tracking-tight">
-                        {activeEvent.title}
-                      </h1>
-                      <div className="mt-0.5 flex items-center gap-2 text-xs text-[#5C6660] tabular-nums">
-                        <span>{EVENT_TYPE_LABELS[activeEvent.type]}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {formatDateFR(activeEvent.date)}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {participantChildren.length}{' '}
-                          {participantChildren.length > 1
-                            ? 'enfants'
-                            : 'enfant'}
-                        </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F3EFE7] flex items-center justify-center shrink-0">
+                        <EventTypeIcon
+                          type={activeEvent.type}
+                          className="w-5 h-5 sm:w-5.5 sm:h-5.5"
+                        />
                       </div>
+                      <div className="min-w-0">
+                        <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#14332B] tracking-tight truncate">
+                          {activeEvent.title}
+                        </h1>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C6660] tabular-nums">
+                          <span>{EVENT_TYPE_LABELS[activeEvent.type]}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5" />
+                            {formatDateFR(activeEvent.date)}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {participantChildren.length}{' '}
+                            {participantChildren.length > 1
+                              ? 'enfants'
+                              : 'enfant'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mobile Edit/Delete event quick actions */}
+                    <div className="lg:hidden flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditEvent(activeEvent)}
+                        aria-label="Modifier l'événement"
+                        className="p-2 rounded-lg text-[#5C6660] hover:bg-[#F3EFE7] hover:text-[#14332B] cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDeleteEventId(
+                            confirmDeleteEventId === activeEvent._id
+                              ? null
+                              : activeEvent._id,
+                          )
+                        }
+                        aria-label="Supprimer l'événement"
+                        className="p-2 rounded-lg text-[#5C6660] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Global Event Totals */}
-                  <div className="flex flex-wrap items-center gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#EFECE4]">
-                    <div>
-                      <div className="text-xs text-[#5C6660]">
-                        Total cagnotte événement
-                      </div>
-                      <div className="text-base font-mono font-semibold tabular-nums text-[#14532D]">
-                        {formatEuros(eventTotals.received)}
+                  {/* Mobile inline delete confirmation for active event */}
+                  {confirmDeleteEventId === activeEvent._id && (
+                    <div className="lg:hidden flex items-center justify-between gap-2 rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs">
+                      <span className="font-medium text-[#9F1239]">
+                        Supprimer « {activeEvent.title} » ?
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteEvent(activeEvent._id);
+                            setConfirmDeleteEventId(null);
+                          }}
+                          className="px-2.5 py-1.5 rounded bg-[#B91C1C] text-white font-medium cursor-pointer"
+                        >
+                          Oui
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteEventId(null)}
+                          className="px-2.5 py-1.5 rounded border border-[#D8D2C5] bg-white text-[#35403A] cursor-pointer"
+                        >
+                          Non
+                        </button>
                       </div>
                     </div>
-                    <div>
-                      <div className="text-xs text-[#5C6660]">
-                        Total envies
+                  )}
+
+                  {/* Global Event Totals + A4 Print Action */}
+                  <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 sm:gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-[#EFECE4]">
+                    <div className="grid grid-cols-3 gap-4 sm:flex sm:items-center sm:gap-6 w-full sm:w-auto">
+                      <div>
+                        <div className="text-[11px] sm:text-xs text-[#5C6660]">
+                          Cagnotte
+                        </div>
+                        <div className="text-sm sm:text-base font-mono font-semibold tabular-nums text-[#14532D]">
+                          {formatEuros(eventTotals.received)}
+                        </div>
                       </div>
-                      <div className="text-base font-mono font-semibold tabular-nums text-[#18221E]">
-                        {formatEuros(eventTotals.wished)}
+                      <div>
+                        <div className="text-[11px] sm:text-xs text-[#5C6660]">
+                          Envies
+                        </div>
+                        <div className="text-sm sm:text-base font-mono font-semibold tabular-nums text-[#18221E]">
+                          {formatEuros(eventTotals.wished)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[11px] sm:text-xs text-[#5C6660]">
+                          Reste
+                        </div>
+                        <div
+                          className={`text-sm sm:text-base font-mono font-semibold tabular-nums ${
+                            eventTotals.remaining >= 0
+                              ? 'text-[#14532D]'
+                              : 'text-[#B91C1C]'
+                          }`}
+                        >
+                          {formatEuros(eventTotals.remaining)}
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <div className="text-xs text-[#5C6660]">
-                        Reste global
-                      </div>
-                      <div
-                        className={`text-base font-mono font-semibold tabular-nums ${
-                          eventTotals.remaining >= 0
-                            ? 'text-[#14532D]'
-                            : 'text-[#B91C1C]'
-                        }`}
+
+                    {participantChildren.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setIsPrintModalOpen(true)}
+                        className="w-full sm:w-auto min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#14332B]/25 bg-[#FAF9F6] text-xs sm:text-sm font-medium text-[#14332B] hover:bg-[#14332B] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        {formatEuros(eventTotals.remaining)}
-                      </div>
-                    </div>
+                        <Printer className="w-4 h-4 shrink-0" />
+                        Synthèse A4
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -722,14 +868,14 @@ export const EventsTab: React.FC<EventsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsAddChildOpen((prev) => !prev)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#C8C0B0] text-xs font-medium text-[#35403A] hover:border-[#14332B] hover:text-[#14332B] transition-colors whitespace-nowrap cursor-pointer"
+                        className="min-h-[38px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#C8C0B0] text-xs font-medium text-[#35403A] hover:border-[#14332B] hover:text-[#14332B] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <UserPlus className="w-3.5 h-3.5" />
                         Ajouter un enfant
                       </button>
 
                       {isAddChildOpen && (
-                        <div className="absolute left-0 mt-1.5 w-64 rounded-xl bg-white border border-[#E5E0D5] shadow-lg z-20 py-1.5">
+                        <div className="absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-3rem)] rounded-xl bg-white border border-[#E5E0D5] shadow-lg z-20 py-1.5">
                           {childrenList.length === 0 ? (
                             <div className="p-3 text-xs text-[#5C6660] space-y-2">
                               <p>
@@ -974,6 +1120,18 @@ export const EventsTab: React.FC<EventsTabProps> = ({
                   />
                 </>
               )}
+
+              {/* A4 Print Synthesis Modal */}
+              <PrintSynthesisModal
+                open={isPrintModalOpen}
+                onClose={() => setIsPrintModalOpen(false)}
+                event={activeEvent}
+                participantChildren={participantChildren}
+                activeChildId={activeChild?._id ?? null}
+                moneyGifts={workspace?.moneyGifts ?? []}
+                wishItems={workspace?.wishItems ?? []}
+                reimbursements={workspace?.reimbursements ?? []}
+              />
             </>
           )}
         </main>

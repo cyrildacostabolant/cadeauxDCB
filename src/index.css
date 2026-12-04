@@ -38,3 +38,41 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Format A4 strict pour la synthèse imprimable */
+@page {
+  size: A4 portrait;
+  margin: 11mm 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #18221E !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .a4-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #FFFFFF !important;
+  }
+
+  .a4-page-break {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .a4-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

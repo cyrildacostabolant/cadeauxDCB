@@ -206,7 +206,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
 
   return (
     <div className="rounded-xl bg-white border border-[#E5E0D5] overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#E5E0D5] flex items-center justify-between gap-4">
+      <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#E5E0D5] flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <Gift className="w-4.5 h-4.5 text-[#9F1239] shrink-0" />
           <h3 className="font-display text-base sm:text-lg font-semibold text-[#14332B]">
@@ -239,9 +239,9 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
         onSubmit={handleAdd}
         className="p-4 bg-[#FAF9F6] border-b border-[#E5E0D5] space-y-3"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 items-end">
           {/* Image dropzone */}
-          <div className="lg:col-span-2">
+          <div className="col-span-2 lg:col-span-2">
             <span className="block text-xs font-medium text-[#4A554F] mb-1">
               Photo (optionnel)
             </span>
@@ -256,7 +256,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
               }}
             />
             {pendingPreviewUrl ? (
-              <div className="h-[38px] rounded-lg border border-[#14332B]/40 bg-white px-2 flex items-center justify-between gap-2">
+              <div className="h-[42px] lg:h-[38px] rounded-lg border border-[#14332B]/40 bg-white px-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <img
                     src={pendingPreviewUrl}
@@ -271,7 +271,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                   type="button"
                   onClick={() => setPendingImageFile(null)}
                   title="Retirer l'image"
-                  className="p-1 rounded text-[#5C6660] hover:text-[#B91C1C] cursor-pointer"
+                  className="p-1.5 rounded text-[#5C6660] hover:text-[#B91C1C] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -297,19 +297,19 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                   setIsDraggingAddZone(false);
                   handleSelectPendingFile(e.dataTransfer.files?.[0]);
                 }}
-                className={`h-[38px] rounded-lg border border-dashed px-2.5 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`h-[42px] lg:h-[38px] rounded-lg border border-dashed px-2.5 flex items-center justify-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   isDraggingAddZone
                     ? 'border-[#9F1239] bg-[#9F1239]/5 text-[#9F1239]'
                     : 'border-[#C8C0B0] bg-white text-[#4A554F] hover:border-[#14332B] hover:text-[#14332B]'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Image</span>
+                <span className="truncate">Importer / Glisser image</span>
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="col-span-1 lg:col-span-2">
             <label
               htmlFor={`wish-date-${childId}`}
               className="block text-xs font-medium text-[#4A554F] mb-1"
@@ -321,31 +321,11 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
               type="date"
               value={newDate}
               onChange={(e) => setNewDate(e.target.value)}
-              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-[#18221E] tabular-nums focus:outline-none focus:border-[#14332B]"
+              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2.5 lg:py-2 text-sm text-[#18221E] tabular-nums focus:outline-none focus:border-[#14332B]"
             />
           </div>
 
-          <div className="lg:col-span-3">
-            <label
-              htmlFor={`wish-title-${childId}`}
-              className="block text-xs font-medium text-[#4A554F] mb-1"
-            >
-              Objet / Cadeau souhaité
-            </label>
-            <input
-              id={`wish-title-${childId}`}
-              type="text"
-              value={newTitle}
-              onChange={(e) => {
-                setNewTitle(e.target.value);
-                if (formError) setFormError('');
-              }}
-              placeholder="Ex : Lego Technic, Vélo..."
-              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
-            />
-          </div>
-
-          <div className="lg:col-span-2">
+          <div className="col-span-1 lg:col-span-2 lg:order-4">
             <label
               htmlFor={`wish-price-${childId}`}
               className="block text-xs font-medium text-[#4A554F] mb-1"
@@ -362,11 +342,31 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
                 if (formError) setFormError('');
               }}
               placeholder="90,00"
-              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2 text-sm text-right font-mono tabular-nums text-[#18221E] focus:outline-none focus:border-[#14332B]"
+              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2.5 lg:py-2 text-sm text-right font-mono tabular-nums text-[#18221E] focus:outline-none focus:border-[#14332B]"
             />
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="col-span-2 lg:col-span-3 lg:order-3">
+            <label
+              htmlFor={`wish-title-${childId}`}
+              className="block text-xs font-medium text-[#4A554F] mb-1"
+            >
+              Objet / Cadeau souhaité
+            </label>
+            <input
+              id={`wish-title-${childId}`}
+              type="text"
+              value={newTitle}
+              onChange={(e) => {
+                setNewTitle(e.target.value);
+                if (formError) setFormError('');
+              }}
+              placeholder="Ex : Lego Technic, Vélo..."
+              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-3 py-2.5 lg:py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
+            />
+          </div>
+
+          <div className="col-span-2 lg:col-span-2 lg:order-5">
             <label
               htmlFor={`wish-paidby-${childId}`}
               className="block text-xs font-medium text-[#4A554F] mb-1"
@@ -377,7 +377,7 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
               id={`wish-paidby-${childId}`}
               value={newPaidBy}
               onChange={(e) => setNewPaidBy(e.target.value)}
-              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
+              className="w-full rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-2.5 lg:py-2 text-sm text-[#18221E] focus:outline-none focus:border-[#14332B]"
             >
               <option value="">À acheter</option>
               {sources.map((source) => (
@@ -388,15 +388,15 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
             </select>
           </div>
 
-          <div className="lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1 lg:order-6">
             <button
               type="submit"
               disabled={adding}
-              className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#9F1239] text-white text-sm font-medium hover:bg-[#881337] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full min-h-[42px] lg:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#9F1239] text-white text-sm font-medium hover:bg-[#881337] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
               title="Ajouter le cadeau"
             >
               <Plus className="w-4 h-4 shrink-0" />
-              <span className="lg:hidden">Ajouter</span>
+              <span className="lg:hidden">Ajouter le cadeau</span>
             </button>
           </div>
         </div>
@@ -405,8 +405,222 @@ export const WishItemsTable: React.FC<WishItemsTableProps> = ({
         )}
       </form>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile card list */}
+      <div className="md:hidden">
+        {wishes.length === 0 ? (
+          <p className="py-6 px-4 text-center text-sm text-[#5C6660]">
+            Aucun cadeau souhaité pour le moment. Ajoutez une idée avec son prix
+            estimé et indiquez qui avance l’achat une fois commandé.
+          </p>
+        ) : (
+          <>
+            <div className="divide-y divide-[#EFECE4]">
+              {wishes.map((wish) => {
+                const isEditing = editingId === wish._id;
+                const isUploadingHere = uploadingRowId === wish._id;
+                const effectivePaidCents =
+                  wish.paidPriceCents ?? wish.estimatedPriceCents;
+
+                return (
+                  <div
+                    key={wish._id}
+                    className={`p-4 space-y-3 ${wish.paidBy ? 'bg-[#FAF9F6]/60' : ''}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-14 h-14 rounded-lg overflow-hidden border border-[#E5E0D5] bg-[#FAF9F6] flex items-center justify-center shrink-0">
+                        {isUploadingHere ? (
+                          <span className="text-[10px] font-medium text-[#5C6660]">
+                            Envoi...
+                          </span>
+                        ) : wish.imageUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => setLightboxWish(wish)}
+                            title="Agrandir ou modifier l'image"
+                            className="w-full h-full block cursor-pointer"
+                          >
+                            <img
+                              src={wish.imageUrl}
+                              alt={wish.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              activeRowUploadTarget.current = wish._id;
+                              rowFileInputRef.current?.click();
+                            }}
+                            aria-label={`Ajouter une image pour ${wish.title}`}
+                            className="w-full h-full flex items-center justify-center text-[#747E78] hover:text-[#14332B] cursor-pointer"
+                          >
+                            <ImagePlus className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        {isEditing ? (
+                          <div className="space-y-2">
+                            <input
+                              type="text"
+                              value={editTitle}
+                              onChange={(e) => setEditTitle(e.target.value)}
+                              className="w-full rounded-lg border border-[#D8D2C5] px-2.5 py-2 text-sm"
+                              placeholder="Objet souhaité"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="date"
+                                value={editDate}
+                                onChange={(e) => setEditDate(e.target.value)}
+                                className="w-full rounded-lg border border-[#D8D2C5] px-2.5 py-2 text-xs tabular-nums"
+                              />
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={editPrice}
+                                onChange={(e) => setEditPrice(e.target.value)}
+                                className="w-full text-right rounded-lg border border-[#D8D2C5] px-2.5 py-2 text-sm font-mono tabular-nums"
+                                placeholder="Estimé"
+                              />
+                            </div>
+                            {wish.paidBy && (
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C6660] mb-1">
+                                  Montant payé (€)
+                                </label>
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  value={editPaidPrice}
+                                  onChange={(e) =>
+                                    setEditPaidPrice(e.target.value)
+                                  }
+                                  className="w-full text-right rounded-lg border border-[#D8D2C5] px-2.5 py-2 text-sm font-mono tabular-nums"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-semibold text-sm text-[#18221E] leading-snug">
+                                {wish.title}
+                              </span>
+                              <span className="font-mono font-semibold text-sm tabular-nums text-[#18221E] shrink-0">
+                                {formatEuros(wish.estimatedPriceCents)}
+                              </span>
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C6660] tabular-nums">
+                              <span>{formatDateFR(wish.date)}</span>
+                              {wish.paidBy && (
+                                <span className="text-[#14332B] font-medium font-mono">
+                                  · Payé {formatEuros(effectivePaidCents)}
+                                </span>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {isEditing ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => saveEdit(wish)}
+                          className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#14532D] text-white text-xs font-medium cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          Valider
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E0D5] text-xs font-medium text-[#35403A] cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Annuler
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <select
+                          aria-label={`Avancé par pour ${wish.title}`}
+                          value={wish.paidBy ?? ''}
+                          onChange={(e) =>
+                            void handlePaidByChange(wish, e.target.value)
+                          }
+                          className={`flex-1 min-h-[40px] rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus:border-[#14332B] ${
+                            wish.paidBy
+                              ? 'bg-[#14532D]/10 border-[#14532D]/25 text-[#14532D]'
+                              : 'bg-white border-[#D8D2C5] text-[#4A554F]'
+                          }`}
+                        >
+                          <option value="">À acheter</option>
+                          {sources.map((source) => (
+                            <option key={source} value={source}>
+                              Avancé : {source}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => startEdit(wish)}
+                          aria-label={`Modifier ${wish.title}`}
+                          className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg border border-[#E5E0D5] text-[#5C6660] hover:bg-[#F3EFE7] cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteWishItem(wish._id)}
+                          aria-label={`Supprimer ${wish.title}`}
+                          className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg border border-[#E5E0D5] text-[#5C6660] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="bg-[#FAF9F6] border-t border-[#E5E0D5] px-4 py-3 space-y-1 text-xs font-semibold">
+              <div className="flex items-center justify-between">
+                <span className="text-[#35403A]">Total estimé</span>
+                <span className="font-mono tabular-nums text-[#18221E]">
+                  {formatEuros(totalWishedCents)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#35403A]">Total avancé</span>
+                <span className="font-mono tabular-nums text-[#14332B]">
+                  {formatEuros(totalAdvancedCents)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-1 border-t border-[#EFECE4]">
+                <span className="text-[#35403A]">
+                  {remainingCents >= 0 ? 'Budget restant' : 'Dépassement'}
+                </span>
+                <span
+                  className={`font-mono tabular-nums ${
+                    remainingCents >= 0 ? 'text-[#14532D]' : 'text-[#B91C1C]'
+                  }`}
+                >
+                  {formatEuros(Math.abs(remainingCents))}
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-[#F3EFE7] border-b border-[#E5E0D5] text-xs font-semibold text-[#4A554F]">

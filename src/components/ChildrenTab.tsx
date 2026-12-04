@@ -104,9 +104,9 @@ export const ChildrenTab: React.FC = () => {
   };
 
   return (
-    <section className="max-w-[1160px] mx-auto px-4 sm:px-6 py-8">
+    <section className="max-w-[1160px] mx-auto px-4 sm:px-6 py-5 sm:py-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E0D5]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-[#E5E0D5]">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#14332B] tracking-tight">
             Liste des enfants
@@ -120,7 +120,7 @@ export const ChildrenTab: React.FC = () => {
         <button
           type="button"
           onClick={openCreateForm}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#9F1239] text-white text-sm font-medium hover:bg-[#881337] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-lg bg-[#9F1239] text-white text-sm font-medium hover:bg-[#881337] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           Ajouter un enfant
@@ -319,7 +319,97 @@ export const ChildrenTab: React.FC = () => {
         </div>
       ) : (
         <div className="mt-4 rounded-xl bg-white border border-[#E5E0D5] overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile card list */}
+          <div className="sm:hidden divide-y divide-[#EFECE4]">
+            {filteredChildren.map((child) => {
+              const ageLabel = computeAgeLabel(child.birthDate);
+              const isConfirming = confirmDeleteId === child._id;
+              return (
+                <div key={child._id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="w-10 h-10 rounded-full text-white text-xs font-semibold flex items-center justify-center shrink-0"
+                        style={{backgroundColor: child.avatarColor}}
+                      >
+                        {getInitials(child.name)}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#18221E] truncate">
+                          {child.name}
+                        </div>
+                        <div className="text-xs text-[#5C6660] tabular-nums">
+                          {[
+                            ageLabel,
+                            child.birthDate
+                              ? `Né(e) le ${formatDateFR(child.birthDate)}`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || 'Aucune date renseignée'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {child.notes && (
+                    <p className="text-xs text-[#4A554F] bg-[#FAF9F6] rounded-lg px-3 py-2 border border-[#EFECE4]">
+                      {child.notes}
+                    </p>
+                  )}
+
+                  {isConfirming ? (
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-xs text-[#9F1239] font-medium">
+                        Supprimer {child.name} ?
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await deleteChild(child._id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="min-h-[40px] px-3 rounded-lg bg-[#B91C1C] text-white text-xs font-medium cursor-pointer"
+                        >
+                          Confirmer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="min-h-[40px] px-3 rounded-lg border border-[#E5E0D5] text-xs text-[#35403A] cursor-pointer"
+                        >
+                          Annuler
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditForm(child)}
+                        className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-[#FAF9F6] text-xs font-medium text-[#14332B] cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Modifier
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(child._id)}
+                        className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-[#FAF9F6] text-xs font-medium text-[#B91C1C] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Supprimer
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#F3EFE7] border-b border-[#E5E0D5] text-xs font-semibold text-[#4A554F]">
